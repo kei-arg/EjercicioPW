@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora Moderna</title>
+  <style>
+    :root {
+      --bg-1: #0f172a;
+      --bg-2: #1e1b4b;
+      --accent-1: #ec4899;
+      --accent-2: #8b5cf6;
+      --glass: rgba(255, 255, 255, 0.08);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --btn-bg: rgba(255, 255, 255, 0.07);
+      --btn-hover: rgba(255, 255, 255, 0.15);
+      --btn-op: rgba(139, 92, 246, 0.25);
+      --btn-op-hover: rgba(139, 92, 246, 0.4);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 20% 20%, rgba(236, 72, 153, 0.28), transparent 45%),
+                  radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.3), transparent 45%),
+                  linear-gradient(135deg, var(--bg-1), var(--bg-2));
+      color: var(--text-main);
+      padding: 20px;
+    }
+
+    .calculator {
+      width: 100%;
+      max-width: 360px;
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 28px;
+      padding: 22px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .display {
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      text-align: right;
+      min-height: 96px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .history {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      min-height: 20px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .current {
+      font-size: 2.35rem;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      white-space: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .current::-webkit-scrollbar {
+      display: none;
+    }
+
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    button {
+      height: 60px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      background: var(--btn-bg);
+      color: var(--text-main);
+      font-size: 1.25rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.18s ease, box-shadow 0.18s ease;
+      user-select: none;
+    }
+
+    button:hover {
+      background: var(--btn-hover);
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    .btn-util {
+      color: #f472b6;
+      background: rgba(244, 114, 182, 0.12);
+    }
+
+    .btn-util:hover {
+      background: rgba(244, 114, 182, 0.22);
+    }
+
+    .btn-op {
+      color: #c4b5fd;
+      background: var(--btn-op);
+    }
+
+    .btn-op:hover {
+      background: var(--btn-op-hover);
+    }
+
+    .btn-equal {
+      grid-column: span 2;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      border: none;
+      font-weight: 600;
+      box-shadow: 0 10px 24px rgba(139, 92, 246, 0.35);
+    }
+
+    .btn-equal:hover {
+      filter: brightness(1.08);
+    }
+  </style>
+</head>
+<body>
+  <main class="calculator" aria-label="Calculadora">
+    <section class="display">
+      <div class="history" id="history"></div>
+      <div class="current" id="current">0</div>
+    </section>
+
+    <section class="keys">
+      <button type="button" class="btn-util" data-action="clear">AC</button>
+      <button type="button" class="btn-util" data-action="delete">⌫</button>
+      <button type="button" class="btn-util" data-action="percent">%</button>
+      <button type="button" class="btn-op" data-op="/">÷</button>
+
+      <button type="button" data-num="7">7</button>
+      <button type="button" data-num="8">8</button>
+      <button type="button" data-num="9">9</button>
+      <button type="button" class="btn-op" data-op="*">×</button>
+
+      <button type="button" data-num="4">4</button>
+      <button type="button" data-num="5">5</button>
+      <button type="button" data-num="6">6</button>
+      <button type="button" class="btn-op" data-op="-">−</button>
+
+      <button type="button" data-num="1">1</button>
+      <button type="button" data-num="2">2</button>
+      <button type="button" data-num="3">3</button>
+      <button type="button" class="btn-op" data-op="+">+</button>
+
+      <button type="button" data-num="0">0</button>
+      <button type="button" data-num=".">.</button>
+      <button type="button" class="btn-equal" data-action="equals">=</button>
+    </section>
+  </main>
+
+  <script>
+    const historyEl = document.getElementById("history");
+    const currentEl = document.getElementById("current");
+
+    let currentVal = "0";
+    let previousVal = "";
+    let operator = null;
+    let resetNext = false;
+
+    const symbols = { "/": "÷", "*": "×", "-": "−", "+": "+" };
+
+    function updateDisplay() {
+      currentEl.textContent = currentVal;
+      historyEl.textContent = operator
+        ? `${previousVal} ${symbols[operator] || operator}`
+        : "";
+    }
+
+    function appendNumber(num) {
+      if (resetNext) {
+        currentVal = num === "." ? "0." : num;
+        resetNext = false;
+        updateDisplay();
+        return;
+      }
+      if (num === "." && currentVal.includes(".")) return;
+      if (currentVal === "0" && num !== ".") {
+        currentVal = num;
+      } else {
+        currentVal += num;
+      }
+      updateDisplay();
+    }
+
+    function chooseOperator(op) {
+      if (operator && !resetNext) {
+        calculate();
+      }
+      previousVal = currentVal;
+      operator = op;
+      resetNext = true;
+      updateDisplay();
+    }
+
+    function calculate() {
+      if (!operator || previousVal === "") return;
+      const prev = parseFloat(previousVal);
+      const curr = parseFloat(currentVal);
+      if (Number.isNaN(prev) || Number.isNaN(curr)) return;
+
+      let result;
+      switch (operator) {
+        case "+": result = prev + curr; break;
+        case "-": result = prev - curr; break;
+        case "*": result = prev * curr; break;
+        case "/":
+          if (curr === 0) {
+            currentVal = "Error";
+            previousVal = "";
+            operator = null;
+            resetNext = true;
+            updateDisplay();
+            return;
+          }
+          result = prev / curr;
+          break;
+        default: return;
+      }
+
+      // Evita imprecisiones decimales tipo 0.30000000000000004
+      currentVal = String(Math.round(result * 1e12) / 1e12);
+      previousVal = "";
+      operator = null;
+      resetNext = true;
+      updateDisplay();
+    }
+
+    function clearAll() {
+      currentVal = "0";
+      previousVal = "";
+      operator = null;
+      resetNext = false;
+      updateDisplay();
+    }
+
+    function deleteLast() {
+      if (resetNext || currentVal === "Error") {
+        clearAll();
+        return;
+      }
+      currentVal = currentVal.length > 1 ? currentVal.slice(0, -1) : "0";
+      updateDisplay();
+    }
+
+    function toPercent() {
+      const num = parseFloat(currentVal);
+      if (!Number.isNaN(num)) {
+        currentVal = String(Math.round((num / 100) * 1e12) / 1e12);
+        updateDisplay();
+      }
+    }
+
+    document.querySelector(".keys").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+
+      if (btn.dataset.num !== undefined) appendNumber(btn.dataset.num);
+      else if (btn.dataset.op !== undefined) chooseOperator(btn.dataset.op);
+      else if (btn.dataset.action === "clear") clearAll();
+      else if (btn.dataset.action === "delete") deleteLast();
+      else if (btn.dataset.action === "percent") toPercent();
+      else if (btn.dataset.action === "equals") calculate();
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if ((e.key >= "0" && e.key <= "9") || e.key === ".") appendNumber(e.key);
+      else if (["+", "-", "*", "/"].includes(e.key)) chooseOperator(e.key);
+      else if (e.key === "Enter" || e.key === "=") {
+        e.preventDefault();
+        calculate();
+      } else if (e.key === "Backspace") deleteLast();
+      else if (e.key === "Escape") clearAll();
+      else if (e.key === "%") toPercent();
+    });
+
+    updateDisplay();
+  </script>
+</body>
+</html>
